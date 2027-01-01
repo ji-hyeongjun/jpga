@@ -649,9 +649,10 @@ details.guide[open] summary::after{content:'▴'}
   var NOTE_PRESETS = ['🦅이글', '🏆JPGA 대상', '장믹스 20,000', '장믹스 40,000', '장믹스 60,000', '🐤버디값 도입', '식빵그린', '귀신소동'];
   var TAB_NAMES = ['ranking', 'rounds', 'add', 'stats', 'settings'];
 
+  var DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxiaEaRurHm86jpAqhlHdRfuUbK_VZGCmoC8JUikZ_UOjLwujSYNvsUnl1zDmPEkooKlA/exec';
   var state = {
     rounds: [],
-    settings: { scriptUrl: '', pin: '', roster: [], autoSync: true, lastSync: 0, lastSyncSheetCount: 0, lastSyncLocalCount: 0, lastError: '' },
+    settings: { scriptUrl: DEFAULT_SCRIPT_URL, pin: '', roster: [], autoSync: true, lastSync: 0, lastSyncSheetCount: 0, lastSyncLocalCount: 0, lastError: '' },
     tombstones: {},
     tab: 'ranking',
     rankingSeason: '전체',
@@ -973,6 +974,7 @@ details.guide[open] summary::after{content:'▴'}
         if (s[k] !== undefined) state.settings[k] = s[k];
       });
     }
+    if (!String(state.settings.scriptUrl || '').trim()) state.settings.scriptUrl = DEFAULT_SCRIPT_URL;
     if (!Array.isArray(state.settings.roster)) state.settings.roster = [];
     var t = lsGet(STORE.tombstones, null);
     if (t && typeof t === 'object' && !Array.isArray(t)) state.tombstones = t;
