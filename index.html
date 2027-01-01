@@ -914,13 +914,13 @@ details.guide[open] summary::after{content:'▴'}
       r.participants.forEach(function (p) {
         var s = ensure(p.name);
         s.rounds++;
-        if (s.best === null || r.score < s.best) s.best = r.score;
         if (p.birdie) s.birdies++;
       });
       if (r.winner) {
         var w = ensure(r.winner);
         w.wins++;
         w.winScores.push(r.score);
+        if (w.best === null || r.score < w.best) w.best = r.score;
       }
     });
     var rows = Object.keys(map).map(function (k) {
@@ -932,17 +932,19 @@ details.guide[open] summary::after{content:'▴'}
         rounds: s.rounds,
         winRate: s.rounds ? Math.round(s.wins / s.rounds * 1000) / 10 : 0,
         avgWin: s.winScores.length ? Math.round(sum / s.winScores.length * 10) / 10 : null,
-        best: s.best === null ? 0 : s.best,
+        best: s.best,
         birdies: s.birdies
       };
     });
     rows.sort(function (a, b) {
       if (b.wins !== a.wins) return b.wins - a.wins;
-      if (a.best !== b.best) return a.best - b.best;
+      var ab = a.best === null ? 999 : a.best;
+      var bb = b.best === null ? 999 : b.best;
+      if (ab !== bb) return ab - bb;
       if (b.rounds !== a.rounds) return b.rounds - a.rounds;
       var aa = a.avgWin === null ? 999 : a.avgWin;
-      var bb = b.avgWin === null ? 999 : b.avgWin;
-      if (aa !== bb) return aa - bb;
+      var bb2 = b.avgWin === null ? 999 : b.avgWin;
+      if (aa !== bb2) return aa - bb2;
       return a.name.localeCompare(b.name, 'ko');
     });
     return rows;
@@ -1090,7 +1092,7 @@ details.guide[open] summary::after{content:'▴'}
       html += '<span class="podium-medal" aria-hidden="true">' + medals[idx] + '</span>';
       html += '<span class="podium-name">' + esc(p.name) + '</span>';
       html += '<span class="podium-wins">' + p.wins + '<small>승</small></span>';
-      html += '<span class="podium-sub">최저 ' + p.best + '타 · ' + p.rounds + 'R</span>';
+      html += '<span class="podium-sub">' + (p.best === null ? '우승 없음' : '최저 우승 ' + p.best + '타') + ' · ' + p.rounds + 'R</span>';
       html += '</button>';
     });
     html += '</div>';
@@ -1137,7 +1139,7 @@ details.guide[open] summary::after{content:'▴'}
     /* --- player stats table --- */
     html += '<div class="sec-head" style="margin-top:16px"><h2>선수별 기록</h2><span class="sec-sub">우승 → 최저타 → 참가 순</span></div>';
     html += '<div class="card table-card"><div class="table-wrap"><table class="stats"><thead><tr>' +
-      '<th>선수명</th><th>우승</th><th>참가</th><th>승률%</th><th>평균 우승타</th><th>최저타</th><th title="버디 횟수">🐤버디</th>' +
+      '<th>선수명</th><th>우승</th><th>참가</th><th>승률%</th><th>평균 우승타</th><th>최저 우승타</th><th title="버디 횟수">🐤버디</th>' +
       '</tr></thead><tbody>';
     rows.forEach(function (p, idx) {
       html += '<tr class="player-row" data-action="jump-player" data-player="' + esc(p.name) + '" tabindex="0" role="button" aria-label="' + esc(p.name) + ' 선수의 라운드 보기">' +
@@ -1146,7 +1148,7 @@ details.guide[open] summary::after{content:'▴'}
         '<td>' + p.rounds + '</td>' +
         '<td>' + fmtPct(p.winRate) + '</td>' +
         '<td>' + (p.avgWin === null ? '—' : fmtOne(p.avgWin)) + '</td>' +
-        '<td>' + p.best + '</td>' +
+        '<td>' + (p.best === null ? '—' : p.best) + '</td>' +
         '<td>' + (p.birdies > 0 ? '🐤 ' + p.birdies : '0') + '</td>' +
         '</tr>';
     });
@@ -1643,9 +1645,9 @@ details.guide[open] summary::after{content:'▴'}
     var minScore = 999, minRound = null;
     var chron = sortChronoAsc(rounds);
     chron.forEach(function (r) { if (r.score < minScore) { minScore = r.score; minRound = r; } });
-    var topWinner = rows.slice().sort(function (a, b) { return b.wins - a.wins || a.best - b.best; })[0];
+    var topWinner = rows.slice().sort(function (a, b) { return b.wins - a.wins || (a.best === null ? 999 : a.best) - (b.best === null ? 999 : b.best); })[0];
     var topAttend = rows.slice().sort(function (a, b) { return b.rounds - a.rounds || b.wins - a.wins; })[0];
-    var topBird = rows.slice().sort(function (a, b) { return b.birdies - a.birdies || a.best - b.best; })[0];
+    var topBird = rows.slice().sort(function (a, b) { return b.birdies - a.birdies || (a.best === null ? 999 : a.best) - (b.best === null ? 999 : b.best); })[0];
 
     h += '<div class="hl-grid">';
     h += '<div class="hl"><div class="hl-ico" aria-hidden="true">🏌️</div><div class="hl-val">' + minScore + '타</div><div class="hl-lbl">역대 최저 타수</div><div class="hl-sub">' + esc((minRound.winner || '노타이틀') + ' · ' + monthDay(minRound.date) + ' ' + minRound.course) + '</div></div>';
